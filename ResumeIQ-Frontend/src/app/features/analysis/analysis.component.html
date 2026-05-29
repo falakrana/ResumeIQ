@@ -1,0 +1,175 @@
+<div class="analysis-page">
+  <!-- Navbar -->
+  <nav class="dashboard-nav">
+    <div class="nav-container">
+      <div class="logo">
+        <span class="logo-icon">📄</span>
+        <span class="logo-text">ResumeIQ</span>
+      </div>
+      
+      <div class="nav-links">
+        <a routerLink="/dashboard" class="nav-link">Dashboard</a>
+        <a routerLink="/upload" class="nav-link">New Analysis</a>
+        <a routerLink="/reports" class="nav-link">Reports</a>
+        <a routerLink="/profile" class="nav-link">Profile</a>
+      </div>
+      
+      <div class="nav-actions">
+        <button (click)="toggleTheme()" class="theme-toggle">
+          {{ theme() === 'light' ? '🌙' : '☀️' }}
+        </button>
+        <div class="user-menu">
+          <span class="user-name">{{ user()?.name }}</span>
+          <button (click)="logout()" class="btn btn-secondary btn-sm">Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="analysis-content">
+    <div class="container">
+      @if (loading()) {
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p>Loading analysis...</p>
+        </div>
+      } @else if (error()) {
+        <div class="error-state">
+          <div class="error-icon">⚠️</div>
+          <h2>{{ error() }}</h2>
+          <a routerLink="/dashboard" class="btn btn-primary">Back to Dashboard</a>
+        </div>
+      } @else if (report()) {
+        <!-- Header -->
+        <div class="analysis-header">
+          <div>
+            <h1>Analysis Results</h1>
+            <p class="analysis-date">{{ formatDate(report()!.createdAt) }}</p>
+          </div>
+          <div class="header-actions">
+            <a routerLink="/reports" class="btn btn-secondary">View All Reports</a>
+            <a routerLink="/upload" class="btn btn-primary">New Analysis</a>
+          </div>
+        </div>
+
+        <!-- Score Cards -->
+        <div class="scores-grid">
+          <div class="score-card" [class]="'score-' + getScoreColor(report()!.atsScore)">
+            <div class="score-label">ATS Score</div>
+            <div class="score-value">{{ report()!.atsScore }}</div>
+            <div class="score-status">{{ getScoreLabel(report()!.atsScore) }}</div>
+          </div>
+
+          <div class="score-card" [class]="'score-' + getScoreColor(report()!.matchPercentage)">
+            <div class="score-label">Job Match</div>
+            <div class="score-value">{{ report()!.matchPercentage }}%</div>
+            <div class="score-status">{{ getScoreLabel(report()!.matchPercentage) }}</div>
+          </div>
+
+          <div class="score-card" [class]="'score-' + getScoreColor(report()!.interviewReadinessScore)">
+            <div class="score-label">Interview Ready</div>
+            <div class="score-value">{{ report()!.interviewReadinessScore }}%</div>
+            <div class="score-status">{{ getScoreLabel(report()!.interviewReadinessScore) }}</div>
+          </div>
+        </div>
+
+        <!-- Skills Analysis -->
+        <div class="analysis-section">
+          <h2>🎯 Skills Analysis</h2>
+          
+          <div class="skills-grid">
+            <div class="skill-section">
+              <h3>✅ Matched Skills ({{ report()!.matchedSkills.length }})</h3>
+              <div class="skills-list">
+                @for (skill of report()!.matchedSkills; track skill) {
+                  <span class="badge badge-success">{{ skill }}</span>
+                }
+                @empty {
+                  <p class="empty-text">No matched skills found</p>
+                }
+              </div>
+            </div>
+
+            <div class="skill-section">
+              <h3>❌ Missing Skills ({{ report()!.missingSkills.length }})</h3>
+              <div class="skills-list">
+                @for (skill of report()!.missingSkills; track skill) {
+                  <span class="badge badge-danger">{{ skill }}</span>
+                }
+                @empty {
+                  <p class="empty-text">No missing skills</p>
+                }
+              </div>
+            </div>
+
+            <div class="skill-section">
+              <h3>💡 Recommended Skills ({{ report()!.recommendedSkills.length }})</h3>
+              <div class="skills-list">
+                @for (skill of report()!.recommendedSkills; track skill) {
+                  <span class="badge badge-primary">{{ skill }}</span>
+                }
+                @empty {
+                  <p class="empty-text">No recommendations</p>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Strengths & Weaknesses -->
+        <div class="analysis-grid">
+          <div class="analysis-section">
+            <h2>💪 Strengths</h2>
+            <ul class="analysis-list">
+              @for (strength of report()!.strengths; track strength) {
+                <li>{{ strength }}</li>
+              }
+              @empty {
+                <li class="empty-text">No strengths identified</li>
+              }
+            </ul>
+          </div>
+
+          <div class="analysis-section">
+            <h2>⚠️ Areas for Improvement</h2>
+            <ul class="analysis-list">
+              @for (weakness of report()!.weaknesses; track weakness) {
+                <li>{{ weakness }}</li>
+              }
+              @empty {
+                <li class="empty-text">No weaknesses identified</li>
+              }
+            </ul>
+          </div>
+        </div>
+
+        <!-- AI Suggestions -->
+        <div class="analysis-section">
+          <h2>🤖 AI-Powered Suggestions</h2>
+          <div class="suggestions-list">
+            @for (suggestion of report()!.aiSuggestions; track suggestion; let i = $index) {
+              <div class="suggestion-card">
+                <div class="suggestion-number">{{ i + 1 }}</div>
+                <div class="suggestion-text">{{ suggestion }}</div>
+              </div>
+            }
+            @empty {
+              <p class="empty-text">No suggestions available</p>
+            }
+          </div>
+        </div>
+
+        <!-- Improved Summary -->
+        @if (report()!.improvedSummary) {
+          <div class="analysis-section">
+            <h2>✨ Improved Professional Summary</h2>
+            <div class="summary-box">
+              <p>{{ report()!.improvedSummary }}</p>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </main>
+</div>

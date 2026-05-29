@@ -1,0 +1,113 @@
+<div class="auth-page">
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="logo">
+          <span class="logo-icon">📄</span>
+          <span class="logo-text">ResumeIQ</span>
+        </div>
+        <h1>Create Account</h1>
+        <p>Start optimizing your resume today</p>
+      </div>
+
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="auth-form">
+        @if (error()) {
+          <div class="alert alert-error">
+            {{ error() }}
+          </div>
+        }
+
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input
+            type="text"
+            id="name"
+            formControlName="name"
+            placeholder="John Doe"
+            [class.invalid]="isFieldInvalid('name')"
+          />
+          @if (isFieldInvalid('name')) {
+            <span class="error-message">{{ getFieldError('name') }}</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            placeholder="you@example.com"
+            [class.invalid]="isFieldInvalid('email')"
+          />
+          @if (isFieldInvalid('email')) {
+            <span class="error-message">{{ getFieldError('email') }}</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="password-input">
+            <input
+              [type]="showPassword() ? 'text' : 'password'"
+              id="password"
+              formControlName="password"
+              placeholder="Create a strong password"
+              [class.invalid]="isFieldInvalid('password')"
+            />
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+            >
+              {{ showPassword() ? '👁️' : '👁️‍🗨️' }}
+            </button>
+          </div>
+          @if (isFieldInvalid('password')) {
+            <span class="error-message">{{ getFieldError('password') }}</span>
+          }
+          <span class="help-text">Must be at least 8 characters with uppercase, lowercase, and number</span>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <div class="password-input">
+            <input
+              [type]="showConfirmPassword() ? 'text' : 'password'"
+              id="confirmPassword"
+              formControlName="confirmPassword"
+              placeholder="Confirm your password"
+              [class.invalid]="isFieldInvalid('confirmPassword')"
+            />
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="toggleConfirmPasswordVisibility()"
+              [attr.aria-label]="showConfirmPassword() ? 'Hide password' : 'Show password'"
+            >
+              {{ showConfirmPassword() ? '👁️' : '👁️‍🗨️' }}
+            </button>
+          </div>
+          @if (isFieldInvalid('confirmPassword')) {
+            <span class="error-message">{{ getFieldError('confirmPassword') }}</span>
+          }
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" [disabled]="loading()">
+          @if (loading()) {
+            <span class="spinner"></span>
+            <span>Creating account...</span>
+          } @else {
+            <span>Create Account</span>
+          }
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <p>Already have an account? <a routerLink="/login">Sign in</a></p>
+        <p><a routerLink="/">← Back to home</a></p>
+      </div>
+    </div>
+  </div>
+</div>

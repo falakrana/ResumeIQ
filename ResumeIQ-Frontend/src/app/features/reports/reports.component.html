@@ -1,0 +1,145 @@
+<div class="reports-page">
+  <!-- Navbar -->
+  <nav class="dashboard-nav">
+    <div class="nav-container">
+      <div class="logo">
+        <span class="logo-icon">📄</span>
+        <span class="logo-text">ResumeIQ</span>
+      </div>
+      
+      <div class="nav-links">
+        <a routerLink="/dashboard" class="nav-link">Dashboard</a>
+        <a routerLink="/upload" class="nav-link">New Analysis</a>
+        <a routerLink="/reports" class="nav-link active">Reports</a>
+        <a routerLink="/profile" class="nav-link">Profile</a>
+      </div>
+      
+      <div class="nav-actions">
+        <button (click)="toggleTheme()" class="theme-toggle">
+          {{ theme() === 'light' ? '🌙' : '☀️' }}
+        </button>
+        <div class="user-menu">
+          <span class="user-name">{{ user()?.name }}</span>
+          <button (click)="logout()" class="btn btn-secondary btn-sm">Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="reports-content">
+    <div class="container">
+      <div class="reports-header">
+        <div>
+          <h1>Analysis Reports</h1>
+          <p>View and manage all your resume analysis reports</p>
+        </div>
+        <a routerLink="/upload" class="btn btn-primary">
+          <span>➕</span>
+          New Analysis
+        </a>
+      </div>
+
+      @if (error()) {
+        <div class="alert alert-error">
+          {{ error() }}
+        </div>
+      }
+
+      @if (loading()) {
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p>Loading reports...</p>
+        </div>
+      } @else if (reports().length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">📭</div>
+          <h2>No Reports Yet</h2>
+          <p>Start analyzing your resume to see reports here</p>
+          <a routerLink="/upload" class="btn btn-primary">Create First Analysis</a>
+        </div>
+      } @else {
+        <div class="reports-list">
+          @for (report of reports(); track report._id) {
+            <a [routerLink]="['/analysis', report._id]" class="report-card">
+              <div class="report-header">
+                <div class="report-date">{{ formatDate(report.createdAt) }}</div>
+                <button
+                  (click)="deleteReport(report._id, $event)"
+                  class="btn-delete"
+                  title="Delete report"
+                >
+                  🗑️
+                </button>
+              </div>
+
+              <div class="report-scores">
+                <div class="score-item">
+                  <div class="score-label">ATS Score</div>
+                  <div class="score-value" [class]="'score-' + getScoreColor(report.atsScore)">
+                    {{ report.atsScore }}
+                  </div>
+                </div>
+
+                <div class="score-item">
+                  <div class="score-label">Match</div>
+                  <div class="score-value" [class]="'score-' + getScoreColor(report.matchPercentage)">
+                    {{ report.matchPercentage }}%
+                  </div>
+                </div>
+
+                <div class="score-item">
+                  <div class="score-label">Interview Ready</div>
+                  <div class="score-value" [class]="'score-' + getScoreColor(report.interviewReadinessScore)">
+                    {{ report.interviewReadinessScore }}%
+                  </div>
+                </div>
+              </div>
+
+              <div class="report-summary">
+                <div class="summary-item">
+                  <span class="summary-label">Matched Skills:</span>
+                  <span class="summary-value">{{ report.matchedSkills.length }}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Missing Skills:</span>
+                  <span class="summary-value">{{ report.missingSkills.length }}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Suggestions:</span>
+                  <span class="summary-value">{{ report.aiSuggestions.length }}</span>
+                </div>
+              </div>
+            </a>
+          }
+        </div>
+
+        <!-- Pagination -->
+        @if (total() > pageSize) {
+          <div class="pagination">
+            <button
+              (click)="previousPage()"
+              [disabled]="currentPage() === 0"
+              class="btn btn-secondary"
+            >
+              ← Previous
+            </button>
+
+            <span class="pagination-info">
+              Page {{ currentPage() + 1 }} of {{ Math.ceil(total() / pageSize) }}
+              ({{ total() }} total)
+            </span>
+
+            <button
+              (click)="nextPage()"
+              [disabled]="(currentPage() + 1) * pageSize >= total()"
+              class="btn btn-secondary"
+            >
+              Next →
+            </button>
+          </div>
+        }
+      }
+    </div>
+  </main>
+</div>

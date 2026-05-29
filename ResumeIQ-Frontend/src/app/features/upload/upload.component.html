@@ -1,0 +1,158 @@
+<div class="upload-page">
+  <!-- Navbar -->
+  <nav class="dashboard-nav">
+    <div class="nav-container">
+      <div class="logo">
+        <span class="logo-icon">📄</span>
+        <span class="logo-text">ResumeIQ</span>
+      </div>
+      
+      <div class="nav-links">
+        <a routerLink="/dashboard" class="nav-link">Dashboard</a>
+        <a routerLink="/upload" class="nav-link active">New Analysis</a>
+        <a routerLink="/reports" class="nav-link">Reports</a>
+        <a routerLink="/profile" class="nav-link">Profile</a>
+      </div>
+      
+      <div class="nav-actions">
+        <button (click)="toggleTheme()" class="theme-toggle">
+          {{ theme() === 'light' ? '🌙' : '☀️' }}
+        </button>
+        <div class="user-menu">
+          <span class="user-name">{{ user()?.name }}</span>
+          <button (click)="logout()" class="btn btn-secondary btn-sm">Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="upload-content">
+    <div class="container">
+      <div class="upload-header">
+        <h1>New Resume Analysis</h1>
+        <p>Upload your resume and paste the job description to get started</p>
+      </div>
+
+      @if (error()) {
+        <div class="alert alert-error">
+          {{ error() }}
+        </div>
+      }
+
+      <div class="upload-grid">
+        <!-- Resume Upload Section -->
+        <div class="upload-section">
+          <div class="section-card">
+            <h2>📤 Step 1: Upload Resume</h2>
+            <p class="section-description">Upload your resume in PDF format (max 10MB)</p>
+
+            @if (!selectedFile()) {
+              <div class="upload-area">
+                <input
+                  type="file"
+                  id="resume-file"
+                  accept=".pdf"
+                  (change)="onFileSelected($event)"
+                  class="file-input"
+                />
+                <label for="resume-file" class="upload-label">
+                  <div class="upload-icon">📄</div>
+                  <div class="upload-text">
+                    <strong>Click to upload</strong> or drag and drop
+                  </div>
+                  <div class="upload-hint">PDF (max 10MB)</div>
+                </label>
+              </div>
+            } @else {
+              <div class="file-preview">
+                <div class="file-info">
+                  <div class="file-icon">📄</div>
+                  <div class="file-details">
+                    <div class="file-name">{{ selectedFile()?.name }}</div>
+                    <div class="file-size">{{ (selectedFile()?.size || 0) / 1024 / 1024 | number:'1.2-2' }} MB</div>
+                  </div>
+                  @if (!loading()) {
+                    <button (click)="removeFile()" class="btn-remove">✕</button>
+                  }
+                </div>
+
+                @if (loading()) {
+                  <div class="progress-bar">
+                    <div class="progress-fill" [style.width.%]="uploadProgress()"></div>
+                  </div>
+                  <div class="progress-text">Uploading... {{ uploadProgress() }}%</div>
+                } @else if (resumeText()) {
+                  <div class="success-message">
+                    ✓ Resume uploaded successfully
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Job Description Section -->
+        <div class="upload-section">
+          <div class="section-card">
+            <h2>📝 Step 2: Job Description</h2>
+            <p class="section-description">Paste the job description you're applying for</p>
+
+            <form [formGroup]="analysisForm" (ngSubmit)="onSubmit()">
+              <div class="form-group">
+                <textarea
+                  formControlName="jobDescription"
+                  placeholder="Paste the complete job description here..."
+                  rows="12"
+                  [class.invalid]="isFieldInvalid('jobDescription')"
+                ></textarea>
+                @if (isFieldInvalid('jobDescription')) {
+                  <span class="error-message">{{ getFieldError('jobDescription') }}</span>
+                }
+                <div class="char-count">
+                  {{ analysisForm.get('jobDescription')?.value?.length || 0 }} characters
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                class="btn btn-primary btn-block btn-lg"
+                [disabled]="loading() || !resumeText() || analysisForm.invalid"
+              >
+                @if (loading()) {
+                  <span class="spinner"></span>
+                  <span>Analyzing...</span>
+                } @else {
+                  <span>🚀 Analyze Resume</span>
+                }
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tips Section -->
+      <div class="tips-section">
+        <h3>💡 Tips for Best Results</h3>
+        <div class="tips-grid">
+          <div class="tip-card">
+            <div class="tip-icon">✓</div>
+            <div class="tip-text">Use a text-based PDF, not a scanned image</div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-icon">✓</div>
+            <div class="tip-text">Include the complete job description</div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-icon">✓</div>
+            <div class="tip-text">Ensure your resume is up to date</div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-icon">✓</div>
+            <div class="tip-text">Copy all requirements and qualifications</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

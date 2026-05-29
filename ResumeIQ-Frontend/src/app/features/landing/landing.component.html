@@ -1,0 +1,245 @@
+<div class="landing-page">
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="nav-content">
+        <div class="logo">
+          <span class="logo-icon">📄</span>
+          <span class="logo-text">ResumeIQ</span>
+        </div>
+        
+        <div class="nav-links">
+          <a (click)="scrollToSection('features')" class="nav-link">Features</a>
+          <a (click)="scrollToSection('how-it-works')" class="nav-link">How It Works</a>
+          <a (click)="scrollToSection('faq')" class="nav-link">FAQ</a>
+          <button (click)="toggleTheme()" class="theme-toggle" [attr.aria-label]="'Toggle ' + (theme() === 'light' ? 'dark' : 'light') + ' mode'">
+            {{ theme() === 'light' ? '🌙' : '☀️' }}
+          </button>
+          <a routerLink="/login" class="btn btn-secondary">Login</a>
+          <a routerLink="/register" class="btn btn-primary">Get Started</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-text">
+          <h1 class="hero-title">
+            Optimize Your Resume with
+            <span class="gradient-text">AI-Powered Analysis</span>
+          </h1>
+          <p class="hero-description">
+            Get instant ATS scores, skill gap analysis, and AI-generated suggestions to land your dream job. 
+            Beat the bots and impress recruiters with ResumeIQ.
+          </p>
+          <div class="hero-buttons">
+            <a routerLink="/register" class="btn btn-primary btn-lg">
+              Start Free Analysis
+              <span>→</span>
+            </a>
+            <a (click)="scrollToSection('demo')" class="btn btn-outline btn-lg">
+              See Demo
+            </a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat">
+              <div class="stat-value">10,000+</div>
+              <div class="stat-label">Resumes Analyzed</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value">95%</div>
+              <div class="stat-label">Success Rate</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value">4.9/5</div>
+              <div class="stat-label">User Rating</div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-image">
+          <div class="hero-card">
+            <div class="score-display">
+              <div class="score-circle">
+                <svg viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="45" fill="none" stroke="var(--border-color)" stroke-width="8"/>
+                  <circle cx="50" cy="50" r="45" fill="none" stroke="var(--primary-color)" stroke-width="8" 
+                          stroke-dasharray="283" stroke-dashoffset="42" stroke-linecap="round"/>
+                </svg>
+                <div class="score-text">
+                  <div class="score-number">85</div>
+                  <div class="score-label">ATS Score</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features" class="features">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Powerful Features</h2>
+        <p class="section-description">Everything you need to create a winning resume</p>
+      </div>
+      
+      <div class="features-grid">
+        <div class="feature-card" *ngFor="let feature of features">
+          <div class="feature-icon">{{ feature.icon }}</div>
+          <h3 class="feature-title">{{ feature.title }}</h3>
+          <p class="feature-description">{{ feature.description }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works Section -->
+  <section id="how-it-works" class="how-it-works">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-description">Get started in 4 simple steps</p>
+      </div>
+      
+      <div class="steps-grid">
+        <div class="step-card" *ngFor="let step of howItWorks">
+          <div class="step-number">{{ step.step }}</div>
+          <h3 class="step-title">{{ step.title }}</h3>
+          <p class="step-description">{{ step.description }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo Section -->
+  <section id="demo" class="demo">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">See It In Action</h2>
+        <p class="section-description">Sample analysis results</p>
+      </div>
+      
+      <div class="demo-content">
+        <div class="demo-scores">
+          <div class="demo-score-card">
+            <div class="demo-score-value">{{ demoData.atsScore }}</div>
+            <div class="demo-score-label">ATS Score</div>
+          </div>
+          <div class="demo-score-card">
+            <div class="demo-score-value">{{ demoData.matchPercentage }}%</div>
+            <div class="demo-score-label">Job Match</div>
+          </div>
+          <div class="demo-score-card">
+            <div class="demo-score-value">{{ demoData.interviewReadiness }}%</div>
+            <div class="demo-score-label">Interview Ready</div>
+          </div>
+        </div>
+        
+        <div class="demo-details">
+          <div class="demo-section">
+            <h4>✅ Matched Skills</h4>
+            <div class="skills-list">
+              <span class="badge badge-success" *ngFor="let skill of demoData.matchedSkills">{{ skill }}</span>
+            </div>
+          </div>
+          
+          <div class="demo-section">
+            <h4>❌ Missing Skills</h4>
+            <div class="skills-list">
+              <span class="badge badge-danger" *ngFor="let skill of demoData.missingSkills">{{ skill }}</span>
+            </div>
+          </div>
+          
+          <div class="demo-section">
+            <h4>💡 AI Suggestions</h4>
+            <ul class="suggestions-list">
+              <li *ngFor="let suggestion of demoData.suggestions">{{ suggestion }}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section id="faq" class="faq">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Frequently Asked Questions</h2>
+        <p class="section-description">Everything you need to know</p>
+      </div>
+      
+      <div class="faq-list">
+        <div class="faq-item" *ngFor="let faq of faqs">
+          <button class="faq-question" (click)="toggleFaq(faq)">
+            <span>{{ faq.question }}</span>
+            <span class="faq-icon">{{ faq.expanded() ? '−' : '+' }}</span>
+          </button>
+          <div class="faq-answer" [class.expanded]="faq.expanded()">
+            <p>{{ faq.answer }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta">
+    <div class="container">
+      <div class="cta-content">
+        <h2 class="cta-title">Ready to Land Your Dream Job?</h2>
+        <p class="cta-description">Join thousands of job seekers who improved their resumes with ResumeIQ</p>
+        <a routerLink="/register" class="btn btn-primary btn-lg">
+          Get Started Free
+          <span>→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <div class="logo">
+            <span class="logo-icon">📄</span>
+            <span class="logo-text">ResumeIQ</span>
+          </div>
+          <p class="footer-description">AI-powered resume analysis to help you land your dream job.</p>
+        </div>
+        
+        <div class="footer-links">
+          <div class="footer-column">
+            <h4>Product</h4>
+            <a (click)="scrollToSection('features')">Features</a>
+            <a (click)="scrollToSection('how-it-works')">How It Works</a>
+            <a (click)="scrollToSection('demo')">Demo</a>
+          </div>
+          
+          <div class="footer-column">
+            <h4>Company</h4>
+            <a href="#">About</a>
+            <a href="#">Blog</a>
+            <a href="#">Contact</a>
+          </div>
+          
+          <div class="footer-column">
+            <h4>Legal</h4>
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+          </div>
+        </div>
+      </div>
+      
+      <div class="footer-bottom">
+        <p>&copy; 2024 ResumeIQ. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+</div>

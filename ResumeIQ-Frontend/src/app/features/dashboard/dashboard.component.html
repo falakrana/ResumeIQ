@@ -1,0 +1,161 @@
+<div class="dashboard-page">
+  <!-- Navbar -->
+  <nav class="dashboard-nav">
+    <div class="nav-container">
+      <div class="logo">
+        <span class="logo-icon">📄</span>
+        <span class="logo-text">ResumeIQ</span>
+      </div>
+      
+      <div class="nav-links">
+        <a routerLink="/dashboard" routerLinkActive="active" class="nav-link">Dashboard</a>
+        <a routerLink="/upload" class="nav-link">New Analysis</a>
+        <a routerLink="/reports" class="nav-link">Reports</a>
+        <a routerLink="/profile" class="nav-link">Profile</a>
+      </div>
+      
+      <div class="nav-actions">
+        <button (click)="toggleTheme()" class="theme-toggle">
+          {{ theme() === 'light' ? '🌙' : '☀️' }}
+        </button>
+        <div class="user-menu">
+          <span class="user-name">{{ user()?.name }}</span>
+          <button (click)="logout()" class="btn btn-secondary btn-sm">Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="dashboard-content">
+    <div class="container">
+      <!-- Header -->
+      <div class="dashboard-header">
+        <div>
+          <h1>Welcome back, {{ user()?.name }}! 👋</h1>
+          <p>Here's your resume analysis overview</p>
+        </div>
+        <a routerLink="/upload" class="btn btn-primary">
+          <span>➕</span>
+          New Analysis
+        </a>
+      </div>
+
+      @if (loading()) {
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p>Loading dashboard...</p>
+        </div>
+      } @else if (error()) {
+        <div class="error-state">
+          <p>{{ error() }}</p>
+          <button (click)="loadDashboardData()" class="btn btn-primary">Retry</button>
+        </div>
+      } @else {
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-content">
+              <div class="stat-value">{{ stats()?.totalAnalyses || 0 }}</div>
+              <div class="stat-label">Total Analyses</div>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-content">
+              <div class="stat-value">{{ stats()?.averageAtsScore || 0 }}</div>
+              <div class="stat-label">Average ATS Score</div>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-content">
+              <div class="stat-value">{{ stats()?.bestResumeScore || 0 }}</div>
+              <div class="stat-label">Best Score</div>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon">📄</div>
+            <div class="stat-content">
+              <div class="stat-value">{{ stats()?.totalResumes || 0 }}</div>
+              <div class="stat-label">Resumes Uploaded</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Reports -->
+        <div class="recent-section">
+          <div class="section-header">
+            <h2>Recent Analyses</h2>
+            <a routerLink="/reports" class="view-all">View All →</a>
+          </div>
+          
+          @if (recentReports().length === 0) {
+            <div class="empty-state">
+              <div class="empty-icon">📭</div>
+              <h3>No analyses yet</h3>
+              <p>Upload your resume and start analyzing to see results here</p>
+              <a routerLink="/upload" class="btn btn-primary">Start Your First Analysis</a>
+            </div>
+          } @else {
+            <div class="reports-list">
+              @for (report of recentReports(); track report._id) {
+                <a [routerLink]="['/analysis', report._id]" class="report-card">
+                  <div class="report-scores">
+                    <div class="score-item">
+                      <div class="score-label">ATS Score</div>
+                      <div class="score-value" [class]="'score-' + getScoreColor(report.atsScore)">
+                        {{ report.atsScore }}
+                      </div>
+                    </div>
+                    <div class="score-item">
+                      <div class="score-label">Match</div>
+                      <div class="score-value" [class]="'score-' + getScoreColor(report.matchPercentage)">
+                        {{ report.matchPercentage }}%
+                      </div>
+                    </div>
+                    <div class="score-item">
+                      <div class="score-label">Interview Ready</div>
+                      <div class="score-value" [class]="'score-' + getScoreColor(report.interviewReadinessScore)">
+                        {{ report.interviewReadinessScore }}%
+                      </div>
+                    </div>
+                  </div>
+                  <div class="report-date">
+                    {{ formatDate(report.createdAt) }}
+                  </div>
+                </a>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+          <h2>Quick Actions</h2>
+          <div class="actions-grid">
+            <a routerLink="/upload" class="action-card">
+              <div class="action-icon">📤</div>
+              <h3>Upload Resume</h3>
+              <p>Start a new analysis</p>
+            </a>
+            <a routerLink="/reports" class="action-card">
+              <div class="action-icon">📊</div>
+              <h3>View Reports</h3>
+              <p>See all your analyses</p>
+            </a>
+            <a routerLink="/profile" class="action-card">
+              <div class="action-icon">👤</div>
+              <h3>Profile Settings</h3>
+              <p>Manage your account</p>
+            </a>
+          </div>
+        </div>
+      }
+    </div>
+  </main>
+</div>
